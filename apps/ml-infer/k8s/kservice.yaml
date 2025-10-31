@@ -1,0 +1,14 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: kn-ml
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+    spec:
+      containers:
+        - image: ghcr.io/rougeleader120378/ai-gitops-ml-infer:v0.1.3 # {"$imagepolicy": "flux-system:ml-infer"}
+

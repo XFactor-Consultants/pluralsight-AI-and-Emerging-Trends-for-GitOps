@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ml-infer-smoke
+  namespace: default
+spec:
+  schedule: "*/5 * * * *"   # every 5 minutes
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: check
+              image: curlimages/curl:8.10.1
+              args:
+                - /bin/sh
+                - -c
+                - |
+                  HOST=$(kubectl get ksvc kn-ml -o jsonpath='{.status.url}' | sed 's|http://||')
+                  # /version check
+                  curl -fsS -H "Host: $HOST" http://kourier-internal.kourier-system.svc.cluster.local/version
+                  # /predict check
+                  curl -fsS -H "Host: $HOST" -H 'Content-Type: application/json' \
+                    --data '{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}' \
+                    http://kourier-internal.kourier-system.svc.cluster.local/predict
